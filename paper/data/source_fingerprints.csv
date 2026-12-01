@@ -1,0 +1,14 @@
+method,seed,details,source_sha256
+RSSFuse,42,original per-image CSV,bca9ef1e6a97dbaa0e1d6d68c4ceaa029e668775af09bba18596f11d4341a543
+RSSFuse,123,original per-image CSV,e8b2c170c76024806a8215a721fbd0cbf1780bb96cf68684481b0310db9efcee
+RSSFuse,3407,original per-image CSV,041304b43eccb06f61b21d71578d51ce12aa81e19346dcdae0f871a6872dda08
+ReCoFuse,,fusion score columns and case identifiers from original per-image CSV,f6d797d634bdcac19934ee21aef926bb0e0951e9175da5caed6126e1489d257d
+SHIP,,fusion score columns and case identifiers from original per-image CSV,525e1b35a85a89fc5151c4ac5445e46f2676fdf0fb2869a9bfd3d885a3c76b9e
+LRRNet,,fusion score columns and case identifiers from original per-image CSV,bfc3130ca691778c82e33a4c3bd6d5ab42b20c12348bdf9a16554fd9148b440d
+MRFS,,fusion score columns and case identifiers from original per-image CSV,020463a6423af28d3560a752ce234b6322220a7697805e0b660d58e559acbc50
+Text-IF,,fusion score columns and case identifiers from original per-image CSV,64cca069b473b3c5c571a55765256ca8d55a4a9e4239d24ea596cd23698eed85
+U2Fusion,,fusion score columns and case identifiers from original per-image CSV,75d1b220c9eeb0ecf9b9000fd2c128dfc9a72e7dad4ac76bb104cf1e0416e0f0
+SpeciFuse,,dataset-by-condition fusion means from original CSV,d21a871fef0614286688b8dd8d8f199922d0b2c3bc932d1e3cf14eb3ab688212
+OmniFuse,,dataset-by-condition fusion means from original workbook,685694df08de1e44bf2283f40ccbdf18c417fa05bc83203842aaa3b157c5123c
+CrossFuse,,dataset-by-condition fusion means from original workbook,685694df08de1e44bf2283f40ccbdf18c417fa05bc83203842aaa3b157c5123c
+DCEvo,,dataset-by-condition fusion means from original workbook,685694df08de1e44bf2283f40ccbdf18c417fa05bc83203842aaa3b157c5123c

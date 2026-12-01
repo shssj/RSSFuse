@@ -1,6 +1,43 @@
-# Reproducing RSSFuse at seed 42
+# Reproducing RSSFuse
 
-Use the bundled weights to recompute the reported scores, or train the student from its archived initialization. Both routes use the same locked test inputs. Run commands from the repository root.
+## Evaluating the paper checkpoints
+
+Each of the three released students was trained for 10,000 steps. Install the [reference environment](README.md#install), then [prepare the source images](#2-prepare-the-source-images). To reproduce the predictions in Tables 1 and 2, use a separate output directory for each seed:
+
+```bash
+python evaluate.py --data-root data/test --check-inputs
+for seed in 42 123 3407; do
+  python evaluate.py --data-root data/test --weights "weights/paper/seed_${seed}_10000.pth" \
+    --output "results/paper_seed_${seed}"
+done
+```
+
+The [locked image manifest](evaluation/manifests/test_images.csv) specifies 99 FMB pairs, 44 LLVIP pairs and 31 M³FD pairs. The [case manifest](evaluation/manifests/test_cases.csv) identifies the nine synthetic degradations and one additional CLEAN condition for each pair. The evaluator covers all 1,740 cases. Select the nine degraded conditions (1,566 cases per seed) to reconstruct the main tables. Average images within each dataset and condition, then weight the nine conditions equally. The overall average weights the three datasets equally. Evaluate each seed separately before computing the mean and sample standard deviation of its scores across seeds. The [paper records](paper/README.md) give the archived per-image metrics and the table verification procedure.
+
+## Training the paper models
+
+Use CUDA, the [450 matched training pairs](training/train_pairs.csv), and the released [frozen four-action probe](reproduction/probe.pth). All three formal runs used this same probe calibrated with seed 42. Each student used its own initialization, training-image order and crop sequence, and a cosine schedule over 10,000 steps:
+
+```bash
+python train.py train --paper-10k --seed 42 --data-root data/train --output runs/paper_42 \
+  --probe reproduction/probe.pth --initial-weights reproduction/initial.pth
+for seed in 123 3407; do
+  python train.py train --paper-10k --seed "$seed" --data-root data/train \
+    --output "runs/paper_${seed}" --probe reproduction/probe.pth
+done
+```
+
+Compare the initial state fingerprint printed by the trainer with the archived server values below. Seed 42 uses the supplied step-zero tensors. The other two commands construct the initial student from the stated seed. Platform and PyTorch build differences can change the last bits of initialized tensors. The evaluation procedure above starts directly from the trained checkpoints.
+
+| Seed | Original initial student state SHA-256 |
+|---:|---|
+| 42 | `28f8e760c69313a5860c0350fb4ab24505efc88eadccb53693a6a34e5c7fb2a9` |
+| 123 | `b8026ecd6a9c159c0229d763c1bf45021d9b560e19ad6a05d585289fecac57b3` |
+| 3407 | `3a434e008dee9499f194cf198d1ebd166d838b99a27df4a8dbd2c780bf05701a` |
+
+## Archived 5,000-step experiment
+
+The following instructions reproduce the earlier seed-42 student at step 5,000. Its reference scores use the same locked test inputs. Run commands from the repository root.
 
 ## 1. Check the artifacts and runtime
 

@@ -4,7 +4,13 @@ RSSFuse takes a registered RGB visible image and a grayscale infrared image of t
 
 **2,386,148 trainable parameters · two updates · three feature scales (32 / 64 / 128 channels).**
 
-[Reproduce the seed-42 experiment](REPRODUCE.md) · [中文模型与复现实验说明](docs/模型与复现.md) · [Evaluation and test data](evaluation/README.md) · [Component origins and licenses](THIRD_PARTY.md)
+[Paper Tables 1 and 2](paper/README.md) · [Reproduction guide](REPRODUCE.md) · [中文模型与复现实验说明](docs/模型与复现.md) · [Component origins and licenses](THIRD_PARTY.md)
+
+## Paper results
+
+Tables 1 and 2 use the individual 10,000-step students for seeds [42](weights/paper/seed_42_10000.pth), [123](weights/paper/seed_123_10000.pth) and [3407](weights/paper/seed_3407_10000.pth). Each predicts a separate set of images. We compute metrics for each seed and average the scores. The [paper data and verification guide](paper/README.md) links the locked test inputs by identifier, the archived per-image scores, and the table reconstruction procedure. Both tables use 174 pairs × 9 synthetic degradation conditions (1,566 cases per seed).
+
+The earlier seed-42, 5,000-step experiment is also available with its original weights and evaluation records under [REPRODUCE.md](REPRODUCE.md#archived-5000-step-experiment).
 
 ## Install
 
@@ -42,17 +48,17 @@ python -c "import torch; from model_src import RSSFuse; torch.set_num_threads(2)
 
 ## Fuse an image pair
 
-To check a fresh checkout before supplying any data, run `python verify_release.py`. It verifies the archived weights and training files, then makes one CPU prediction.
+To check a fresh checkout before supplying any data, run `python verify_release.py`. It verifies the earlier 5,000-step weights and training files, then makes one CPU prediction.
 
-Use the included [inference weights](weights/RSSFuse.pth) from the seed-42 run at step 5,000. Supply your own aligned image pair:
+To predict a single pair using the seed-42, 10,000-step paper model:
 
 ```bash
-python inference.py --weights weights/RSSFuse.pth --visible visible.png --infrared infrared.png --output outputs/pair
+python inference.py --weights weights/paper/seed_42_10000.pth --visible visible.png --infrared infrared.png --output outputs/pair
 ```
 
 The output folder contains `fused.png`, `restored_visible.png`, and `restored_ir.png`. Use aligned, eight-bit source images of equal height and width. For CPU inference on a small crop, append `--device cpu`.
 
-| Seed-42 artifact | SHA-256 |
+| Earlier seed-42, 5,000-step artifact | SHA-256 |
 |---|---|
 | Original full training snapshot | `6902412a30ad19e8460216a4ac81bc3ca83c03297ed4453daaf5780a9024d89b` |
 | Reference tensor-only export, `RSSFuse.pth` (9,745,938 bytes) | `169c2ad386e22688a94885fe2af7dcd3804f3273fbf563370b3fd0495bad6351` |
@@ -62,6 +68,8 @@ An independent reserialization can change the file digest while preserving every
 ## Train
 
 Obtain the paired images from the dataset providers. The input root contains `FMB/{vi,ir}/`, `LLVIP/{vi,ir}/` and `M3FD/{vi,ir}/`. Training selects 150 pairs per dataset using the IDs and decoded-pixel hashes in [the training manifest](training/train_pairs.csv). For the locked test, preserve the exact filenames, extensions and encoded files recorded in [the test manifest](evaluation/manifests/test_images.csv). Dataset sources: [FMB](https://github.com/JinyuanLiu-CV/SegMiF), [LLVIP](https://github.com/bupt-ai-cz/LLVIP), [M³FD](https://github.com/JinyuanLiu-CV/TarDAL).
+
+See the [paper training setup](REPRODUCE.md#training-the-paper-models) for the 10,000-step schedule and common frozen probe. To replay the earlier seed-42 experiment:
 
 ```bash
 python train.py train --data-root data/train --output runs/student --seed 42 \
@@ -82,7 +90,7 @@ This command starts at the archived student initialization, loads the calibrated
 
 ## Evaluate
 
-The [RSSFuse results](evaluation/reference/summary.csv) report six fusion and four restoration metrics for each dataset and condition. The [per-image table](evaluation/reference/per_image.csv) records all 1,740 predictions and the input fingerprint for each one.
+For Tables 1 and 2, see the [10,000-step scoring commands](REPRODUCE.md#evaluating-the-paper-checkpoints) and the [paper records](paper/README.md). The following commands replay the earlier seed-42, 5,000-step evaluation. Its [summary](evaluation/reference/summary.csv) and [per-image table](evaluation/reference/per_image.csv) preserve all ten conditions.
 
 ```bash
 python evaluate.py --data-root data/test --check-inputs

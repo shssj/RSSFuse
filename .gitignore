@@ -6,6 +6,7 @@ __pycache__/
 .DS_Store
 .env
 data/
+!paper/data/
 runs/
 results/
 outputs/
@@ -16,6 +17,11 @@ weights/
 !weights/
 weights/*
 !weights/RSSFuse.pth
+!weights/paper/
+weights/paper/*
+!weights/paper/seed_42_10000.pth
+!weights/paper/seed_123_10000.pth
+!weights/paper/seed_3407_10000.pth
 !reproduction/initial.pth
 !reproduction/teacher.pth
 !reproduction/probe.pth

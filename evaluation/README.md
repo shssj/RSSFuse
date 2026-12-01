@@ -34,6 +34,8 @@ The runner evaluates one full frame at a time in FP32. The two three-scale downs
 
 ## Read the outputs
 
+The [paper scores and manifests](../paper/README.md) correspond to seeds 42, 123 and 3407 at step 10,000. The files under `evaluation/reference/` accompany the separate seed-42, step-5,000 run. Tables 1 and 2 of the paper use DEG9 (174 pairs × 9 conditions).
+
 - `per_image.csv` contains the metric values and verified input hash for each of the 1,740 cases.
 - `summary.csv` contains 48 rows: each dataset and the three-dataset mean, each with 10 individual conditions, DEG9 and ALL10.
 - `provenance.json` records the checkpoint hash, manifest hash, evaluation sources and runtime. Reusing the same output path resumes from the last fully written batch (up to ten images). Use a separate output path for each model or checkpoint.

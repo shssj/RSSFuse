@@ -5,3 +5,6 @@ reproduction/*.csv -text
 reproduction/*.json -text
 reproduction/*.sha256 -text
 evaluation/reference/per_image.csv -text
+evaluation/manifests/test_cases.csv -text
+evaluation/manifests/test_images.csv -text
+paper/data/** -text

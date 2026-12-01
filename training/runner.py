@@ -19,7 +19,7 @@ from .data import BATCH_SIZE, PAIR_MANIFEST, TrainingPairs, load_reference_trace
 from .losses import FusionLoss, restoration_loss, routed_backward
 
 
-STEPS = 5000
+PAPER_PROBE_SHA256 = "42edfb0ff7f78609a7c30e034b8023b295cf8bc867b1d4b3c030252600f4daa4"
 LOG_FIELDS = ["step", "recovery", "fusion", "gain_bce", "stripe_reference",
               "stripe_consistency", "lr", "preclip_norm", "sample_ids", "batch_sha256"]
 
@@ -147,9 +147,11 @@ def prepare_log(path, step, reference_trace=None):
 
 def train(args):
     student = args.stage == "train"
+    steps = 10000 if args.paper_10k else 5000
+    probe_seed = 42 if args.paper_10k else args.seed
     teacher_digest = file_digest(args.teacher) if args.teacher is not None else None
-    config = dict(model="RSSFuse", stage=args.stage, seed=args.seed, steps=STEPS,
-                  cosine_steps=STEPS if student else 20000, effective_batch=BATCH_SIZE,
+    config = dict(model="RSSFuse", stage=args.stage, seed=args.seed, steps=steps,
+                  cosine_steps=steps if student else 20000, effective_batch=BATCH_SIZE,
                   microbatch=4 if student else 8, crop=256, lr=0.0001, lr_min=0.000001,
                   betas=[0.9, 0.99], weight_decay=0, grad_clip=1, fp32=True,
                   lambda_rec=0.5, fusion_coefficients=[1, 10, 1], vis_fusion_gradient_scale=0.25,
@@ -161,7 +163,11 @@ def train(args):
         path = getattr(args, key)
         if path is not None:
             config[f"{key}_sha256"] = file_digest(path)
-    trace = load_reference_trace(args.reference_trace, STEPS, args.seed) if args.reference_trace else None
+    if args.paper_10k:
+        if config.get("probe_sha256") != PAPER_PROBE_SHA256:
+            raise ValueError("Paper training requires the archived shared probe in reproduction/probe.pth")
+        config["probe_seed"] = probe_seed
+    trace = load_reference_trace(args.reference_trace, steps, args.seed) if args.reference_trace else None
     snapshots = sorted((p for p in args.output.glob("*.pth") if p.stem.isdecimal()),
                        key=lambda path: int(path.stem))
     config_file = args.output / "config.json"
@@ -179,7 +185,7 @@ def train(args):
     data = TrainingPairs(args.data_root, args.cache_dir or args.output / "image_cache", args.seed, trace)
     fusion_loss = FusionLoss().cuda()
     if student:
-        probe = frozen_probe(args.teacher, args.seed, data, fusion_loss, args.output, teacher_digest, args.probe)
+        probe = frozen_probe(args.teacher, probe_seed, data, fusion_loss, args.output, teacher_digest, args.probe)
         model = build_model(args.seed)
     else:
         probe = None
@@ -211,7 +217,7 @@ def train(args):
     prepare_log(log, step_done, trace)
     with log.open("a", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
-        for step in range(step_done+1, STEPS+1):
+        for step in range(step_done+1, steps+1):
             cpu, names, fingerprint = data.batch(step)
             optimizer.zero_grad(set_to_none=True)
             rec_sum = fuse_sum = gain_sum = stripe_l1 = stripe_consistency = 0.
@@ -242,7 +248,7 @@ def train(args):
             writer.writerow([step, rec_sum, fuse_sum, gain_sum, stripe_l1, stripe_consistency,
                              lr, norm, ";".join(names), fingerprint])
             if step <= 3 or step % 25 == 0:
-                print(f"{step}/{STEPS}  recovery={rec_sum:.5f}  fusion={fuse_sum:.5f}", flush=True)
+                print(f"{step}/{steps}  recovery={rec_sum:.5f}  fusion={fuse_sum:.5f}", flush=True)
                 handle.flush()
             if step == 3 or step % 500 == 0:
                 handle.flush()
