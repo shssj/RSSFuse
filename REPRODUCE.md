@@ -14,6 +14,8 @@ done
 
 The [locked image manifest](evaluation/manifests/test_images.csv) specifies 99 FMB pairs, 44 LLVIP pairs and 31 M³FD pairs. The [case manifest](evaluation/manifests/test_cases.csv) identifies the nine synthetic degradations and one additional CLEAN condition for each pair. The evaluator covers all 1,740 cases. Select the nine degraded conditions (1,566 cases per seed) to reconstruct the main tables. Average images within each dataset and condition, then weight the nine conditions equally. The overall average weights the three datasets equally. Evaluate each seed separately before computing the mean and sample standard deviation of its scores across seeds. The [paper records](paper/README.md) give the archived per-image metrics and the table verification procedure.
 
+We also checked all three exported checkpoints on three hash-verified full-resolution cases using an RTX 3060 and the archived Mamba 1.0.1 FP32 forward kernel: FMB 01049 (visible low light), LLVIP 220355 (infrared striping) and M³FD 01690 (compound degradation of both modalities). Across these nine predictions and their 90 fusion and restoration values, the largest absolute difference from the archived A100 per-image scores was below 0.00000753.
+
 ## Training the paper models
 
 Use CUDA, the [450 matched training pairs](training/train_pairs.csv), and the released [frozen four-action probe](reproduction/probe.pth). All three formal runs used this same probe calibrated with seed 42. Each student used its own initialization, training-image order and crop sequence, and a cosine schedule over 10,000 steps:
